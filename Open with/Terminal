@@ -24,6 +24,7 @@ _open_app() {
     local app=""
 
     local -a apps=(
+        "terminator"
         "ptyxis"         # GNOME default.
         "gnome-terminal" # GNOME default (old).
         "kgx"            # GNOME default (new).
@@ -33,7 +34,6 @@ _open_app() {
         "xterm"
         "kitty"
         "alacritty"
-        "terminator"
         "qterminal"
         "deepin-terminal"
         "terminology"
