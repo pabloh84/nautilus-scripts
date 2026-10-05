@@ -33,10 +33,15 @@ _build_tmux_session() {
     local session_name=$1
     local -a input_files=("${@:2}")
 
+    local first_dir="${input_files[0]}"
+    if [[ -n "$first_dir" && ! -d "$first_dir" ]]; then
+        first_dir=$(dirname -- "$first_dir")
+    fi
+
     # Create a new tmux session in detached mode, in the first directory.
     local first_pane=""
     first_pane=$(tmux new-session -d -P -F "#{pane_id}" \
-        -s "$session_name" -c "${input_files[0]}") || return 1
+        -s "$session_name" -c "$first_dir") || return 1
 
     # Enable synchronized panes and mouse support only for this session.
     tmux set-option -t "$session_name" mouse on || return 1
@@ -49,6 +54,9 @@ _build_tmux_session() {
     # Add one pane for each remaining directory.
     local input_file=""
     for input_file in "${input_files[@]:1}"; do
+        if [[ -n "$input_file" && ! -d "$input_file" ]]; then
+            input_file=$(dirname -- "$input_file")
+        fi
         tmux split-window -t "$session_name" -c "$input_file" || return 1
         tmux select-layout -t "$session_name" tiled >/dev/null || return 1
     done

@@ -46,6 +46,10 @@ _open_app() {
     # Iterate over each input file (directory).
     local input_file=""
     for input_file in "${input_files[@]}"; do
+        if [[ -n "$input_file" && "$input_file" != sftp://* && ! -d "$input_file" ]]; then
+            input_file=$(dirname -- "$input_file")
+        fi
+
         # Detect remote SFTP paths from GVfs, KIO FUSE, or a URI.
         if [[ "$input_file" == /run/user/*/gvfs/sftp:* ||
             "$input_file" == /run/user/*/kio-fuse-*/sftp/* ||
