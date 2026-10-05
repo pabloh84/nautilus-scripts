@@ -3472,6 +3472,8 @@ _get_files() {
         find_parameters="-maxdepth 0"
     fi
 
+    local -a raw_input_files=("${ref_input_files[@]}")
+
     # Pre-select the input files.
     _find_filtered_files \
         "ref_input_files" \
@@ -3486,9 +3488,26 @@ _get_files() {
     # working directory.
     if ((${#ref_input_files[@]} == 0)) &&
         [[ "$par_type" == "directory" && -n "$par_max_items" ]]; then
-        # Return the current working directory if no files have been selected.
-        working_dir=$(_get_working_directory)
-        [[ -n "$working_dir" ]] && ref_input_files=("$working_dir")
+        if ((${#raw_input_files[@]} > 0)); then
+            local -a dir_list=()
+            local file=""
+            for file in "${raw_input_files[@]}"; do
+                if [[ -d "$file" ]]; then
+                    dir_list+=("$file")
+                else
+                    dir_list+=("$(dirname -- "$file")")
+                fi
+            done
+            read -r -d "" -a ref_input_files < <(
+                printf "%s\0" "${dir_list[@]}" |
+                    LC_ALL=C.UTF-8 sort --zero-terminated --version-sort --unique |
+                    tr '\0' "$ITEM_SEP"
+            )
+        else
+            # Return the current working directory if no files have been selected.
+            working_dir=$(_get_working_directory)
+            [[ -n "$working_dir" ]] && ref_input_files=("$working_dir")
+        fi
     fi
 
     # Validates the mime or encoding of the file.
