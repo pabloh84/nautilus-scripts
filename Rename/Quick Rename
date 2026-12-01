@@ -11,20 +11,22 @@ source "$ROOT_DIR/.common-functions.sh"
 
 # Initial checks
 # INPUT_FILES=$(_get_files "$*" "a" "0" "1" "") || exit 1
-INPUT_FILES=$(_get_files "par_type=all; par_get_pwd=true")
+declare -a selected_files=()
+_get_files "par_type=all; par_get_pwd=true" "selected_files"
+first_item="${selected_files[0]}"
 
 # STD_OUTPUT=$(/usr/bin/qmv --format=do -e "subl -w")
 
 # _display_info_box "$STD_OUTPUT" "Quick Rename"
 
-if [[ -d $INPUT_FILES    ]]; then
-    cd "$INPUT_FILES" || {
+if [[ -d $first_item ]]; then
+    cd "$first_item" || {
         _msg_error "Open in Terminal: Can't access folder"
         exit
     }
     STD_OUTPUT=$(/usr/bin/qmv --format=do -e "subl -w")
-elif [[ -f $INPUT_FILES   ]]; then
-    cd "$(dirname "$INPUT_FILES")" || {
+elif [[ -f $first_item ]]; then
+    cd "$(dirname "$first_item")" || {
         _msg_error "Open in Terminal: Can't access folder"
         exit
     }

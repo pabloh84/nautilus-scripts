@@ -11,15 +11,14 @@ source "$ROOT_DIR/.common-functions.sh"
 
 _main()
         {
-    local input_files=""
+    local -a input_files=()
 
     # Execute initial checks.
     # _check_dependencies "command=git"
     _display_wait_box "2"
-    input_files=$(_get_files "par_type=all; par_get_pwd=true")
-    mapfile -d "$FIELD_SEPARATOR" -t ARRAY <<< "$input_files"
+    _get_files "par_type=all; par_get_pwd=true" "input_files"
 
-    for target_path in "${ARRAY[@]}"; do
+    for target_path in "${input_files[@]}"; do
         echo "File $target_path"
 
         # Get the parent directory

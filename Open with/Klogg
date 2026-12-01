@@ -11,20 +11,20 @@ ROOT_DIR=$(grep --only-matching "^.*scripts[^/]*" <<< "$SCRIPT_DIR")
 source "$ROOT_DIR/.common-functions.sh"
 
 _main() {
-    local input_files=""
+    local -a input_files=()
 
     # Execute initial checks.
     _check_dependencies ""
-    input_files=$(_get_files "par_type=files")
+    _get_files "par_type=file" "input_files"
 
-    _open_app "$input_files"
+    _open_app "${input_files[@]}"
 }
 
 _open_app() {
-    local input_files=$1
+    local -a input_files=("$@")
     # Iterate over each input file (directory).
     local input_file=""
-    for input_file in $input_files; do
+    for input_file in "${input_files[@]}"; do
         echo "Opening $input_file"
         nohup klogg "$input_file" &
     done

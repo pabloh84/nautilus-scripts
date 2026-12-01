@@ -7,23 +7,23 @@ ROOT_DIR=$(grep --only-matching "^.*scripts[^/]*" <<<"$SCRIPT_DIR")
 source "$ROOT_DIR/.common-functions.sh"
 
 _main() {
-    local input_files=""
+    local -a input_files=()
     local output_dir=""
 
     # Execute initial checks.
     _check_dependencies ""
     _display_wait_box
-    input_files=$(_get_files "par_type=all")
+    _get_files "par_type=all" "input_files"
 
-    if [[ -z "$input_files" ]]; then
-        _close_wait_box
+    if ((${#input_files[@]} == 0)); then
+        _wait_box_close
         return 0
     fi
 
-    _generate_plan "$input_files"
+    _generate_plan "${input_files[@]}"
     local changes_count=$?
 
-    _close_wait_box
+    _wait_box_close
 
     if ((changes_count == 0)); then
         _display_info_box "$(_i18n 'No files need cleaning or renaming.')"
@@ -57,7 +57,7 @@ _main() {
         _title_case
 
     # Execute the function '_main_task' for each item in parallel.
-    _run_task_parallel "$input_files" "$output_dir"
+    _run_task_parallel "input_files" "$output_dir"
     _display_result_box ""
 }
 
@@ -67,31 +67,31 @@ _display_plan_box() {
     local btn_cancel=""
     btn_cancel="$(_i18n 'Cancel')"
 
-    _display_lock
+    _wait_box_lock
     if ! _is_gui_session; then
         cat "$TEMP_DATA_TEXT_BOX" >&2
         echo -e -n "\nApply this plan? [Y/n] " >&2
         local response=""
         read -r response </dev/tty
-        [[ ${response,,} == *"n"* ]] && { _display_unlock; return 1; }
+        [[ ${response,,} == *"n"* ]] && { _wait_box_unlock; return 1; }
     elif _command_exists "zenity"; then
         zenity --title "$(_get_script_name) - Proposed Plan" \
             --no-markup --width="$GUI_BOX_WIDTH" --height="$GUI_BOX_HEIGHT" \
             --cancel-label="${btn_cancel}" --ok-label="${btn_ok}" \
             --text-info --no-wrap \
-            --filename="$TEMP_DATA_TEXT_BOX" &>/dev/null || { _display_unlock; return 1; }
+            --filename="$TEMP_DATA_TEXT_BOX" &>/dev/null || { _wait_box_unlock; return 1; }
     elif _command_exists "yad"; then
         yad --title "$(_get_script_name) - Proposed Plan" --center \
             --no-markup --width="$GUI_BOX_WIDTH" --height="$GUI_BOX_HEIGHT" \
             --button="${btn_cancel}:1" --button="${btn_ok}:0" \
             --text-info --no-wrap \
-            --filename="$TEMP_DATA_TEXT_BOX" &>/dev/null || { _display_unlock; return 1; }
+            --filename="$TEMP_DATA_TEXT_BOX" &>/dev/null || { _wait_box_unlock; return 1; }
     elif _command_exists "xmessage"; then
         xmessage -title "$(_get_script_name) - Proposed Plan" \
             -buttons "${btn_cancel}:1,${btn_ok}:0" \
-            -file "$TEMP_DATA_TEXT_BOX" &>/dev/null || { _display_unlock; return 1; }
+            -file "$TEMP_DATA_TEXT_BOX" &>/dev/null || { _wait_box_unlock; return 1; }
     fi
-    _display_unlock
+    _wait_box_unlock
 
     return 0
 }
@@ -666,7 +666,7 @@ _is_release_folder() {
 }
 
 _generate_plan() {
-    local input_files=$1
+    local -a input_files=("$@")
     local moves=""
     local deletions=""
 
@@ -675,7 +675,8 @@ _generate_plan() {
 
     declare -A seen_targets
 
-    while IFS= read -r item; do
+    local item=""
+    for item in "${input_files[@]}"; do
         [[ -z "$item" ]] && continue
         [[ ! -e "$item" ]] && continue
 
@@ -759,7 +760,7 @@ _generate_plan() {
                 fi
             fi
         fi
-    done < <(tr "\r" "\n" <<<"$input_files")
+    done
 
     {
         echo "================================================================================"
