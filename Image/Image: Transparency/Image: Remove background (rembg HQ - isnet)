@@ -6,17 +6,17 @@ ROOT_DIR=$(grep --only-matching "^.*scripts[^/]*" <<<"$SCRIPT_DIR")
 source "$ROOT_DIR/.common-functions.sh"
 
 _main() {
-    local input_files=""
+    local -a input_files=()
     local output_dir=""
 
     # Execute initial checks.
     _check_dependencies "rembg"
     _display_wait_box ""
-    input_files=$(_get_files "par_type=file; par_select_mime=image/")
+    _get_files "par_type=file; par_select_mime=image/" "input_files"
     output_dir=$(_get_output_dir "par_use_same_dir=true")
 
     # Execute the function '_main_task' sequentially to avoid GPU memory limits.
-    _run_task_parallel "$input_files" "$output_dir" 1
+    _run_task_parallel "input_files" "$output_dir" 1
     _display_result_box "$output_dir"
 }
 

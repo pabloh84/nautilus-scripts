@@ -11,14 +11,13 @@ source "$ROOT_DIR/.common-functions.sh"
 
 _main()
         {
-    local input_files=""
+    local -a input_files=()
 
     # Execute initial checks.
     # _check_dependencies "command=git"
     # _display_wait_box "2"
-    input_files=$(_get_files "par_type=directory; par_max_items=1; par_get_pwd=true")
-    mapfile -d "$FIELD_SEPARATOR" -t ARRAY <<< "$input_files"
-    for target_path in "${ARRAY[@]}"; do
+    _get_files "par_type=directory; par_max_items=1; par_get_pwd=true" "input_files"
+    for target_path in "${input_files[@]}"; do
         local target_dir="${target_path%$'\n'}"
         echo "[$target_dir]"
 
@@ -100,10 +99,11 @@ _main()
                 unset 'gitignore_entries[entry_index]' # Remove the entry from the array to keep the index correct
             done
 
-            _storage_text_write_ln "$MESSAGE"
+            _storage_text_write "$MESSAGE"
 
             local std_output=""
             std_output=$(_storage_text_read_all)
+            std_output=$(tr "$ITEM_SEP" "\n" <<<"$std_output")
 
             _display_text_box "$std_output"
 

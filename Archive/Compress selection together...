@@ -7,7 +7,7 @@ ROOT_DIR=$(grep --only-matching "^.*scripts[^/]*" <<<"$SCRIPT_DIR")
 source "$ROOT_DIR/.common-functions.sh"
 
 _main() {
-    local input_files=""
+    local -a input_files=()
     local output_dir=""
     local items_count=0
     local options=""
@@ -20,8 +20,8 @@ _main() {
     local std_output=""
 
     # 1. Retrieve selected files/folders from file manager.
-    input_files=$(_get_files "par_type=all")
-    items_count=$(_get_items_count "$input_files")
+    _get_files "par_type=all" "input_files"
+    items_count=${#input_files[@]}
     if ((items_count == 0)); then
         _exit_script
     fi
@@ -30,17 +30,18 @@ _main() {
     output_dir=$(_get_output_dir "par_use_same_dir=true")
 
     # 3. Present format selection box (framework handles Zenity/Yad fallback internally).
-    options+="ZIP (.zip)"$'\n'
-    options+="ZIP with password (.zip)"$'\n'
-    options+="TAR.GZ (.tar.gz)"$'\n'
-    options+="TAR.XZ (.tar.xz)"$'\n'
-    options+="TAR.ZST (.tar.zst)"$'\n'
-    options+="7Z (.7z)"$'\n'
+    options+="ZIP (.zip)$ITEM_SEP"
+    options+="ZIP with password (.zip)$ITEM_SEP"
+    options+="TAR.GZ (.tar.gz)$ITEM_SEP"
+    options+="TAR.XZ (.tar.xz)$ITEM_SEP"
+    options+="TAR.ZST (.tar.zst)$ITEM_SEP"
+    options+="7Z (.7z)$ITEM_SEP"
     options+="7Z with password (.7z)"
 
     selected_format=$(_display_select_box "$options" \
         "--column:$(_i18n 'Archive Format')" \
         "radiolist" "first" \
+        "" "" "" \
         "$(_i18n 'Select archive format:')") || _exit_script
 
     [[ -z "$selected_format" ]] && _exit_script
@@ -111,8 +112,7 @@ _main() {
 
     # 6. Determine default suggested filename.
     if ((items_count == 1)); then
-        local single_item=""
-        single_item=$(_get_element "$input_files" "1")
+        local single_item="${input_files[0]}"
         default_name=$(basename -- "$single_item")
         if [[ -f "$single_item" ]]; then
             default_name="${default_name%.*}"
@@ -141,9 +141,7 @@ _main() {
     # 8. Collect basenames of all selected items.
     local -a basenames=()
     local item=""
-    local i=1
-    for ((i = 1; i <= items_count; i++)); do
-        item=$(_get_element "$input_files" "$i")
+    for item in "${input_files[@]}"; do
         [[ -z "$item" ]] && continue
         basenames+=("$(basename -- "$item")")
     done
@@ -198,8 +196,7 @@ _main() {
         ;;
     esac
 
-    local first_item=""
-    first_item=$(_get_element "$input_files" "1")
+    local first_item="${input_files[0]}"
     _check_output "$?" "$std_output" "$first_item" "$output_file" || return 1
     _directory_pop || return 1
 

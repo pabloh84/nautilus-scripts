@@ -48,16 +48,16 @@ function create_m3u_file {
 
 _main()
 {
-    local input_files=""
+    local -a input_files=()
     local output_dir=""
 
-    input_files=$(_get_files "par_type=directory; par_validate_conflict=true; par_max_items=1")
-    output_dir="$input_files"
+    _get_files "par_type=directory; par_validate_conflict=true; par_max_items=1" "input_files"
+    output_dir="${input_files[0]}"
 
     export -f create_m3u_file
 
     # Execute the function '_main_task' for each file in parallel.
-    _run_task_parallel "$input_files" "$output_dir"
+    _run_task_parallel "input_files" "$output_dir"
     _display_result_box "$output_dir"
 }
 
