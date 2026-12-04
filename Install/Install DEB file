@@ -72,7 +72,6 @@ if validate_arguments "${filelist[@]}"; then
 
     # Detect available terminal emulator
     available_terminal=""
-    # shellcheck disable=SC2034  # Used via nameref in _get_available_app
     terminals=(
         "terminator"
         "ptyxis"
@@ -85,7 +84,7 @@ if validate_arguments "${filelist[@]}"; then
         "kitty"
         "alacritty"
     )
-    available_terminal=$(_get_available_app "terminals")
+    available_terminal=$(_get_available_app "${terminals[@]}")
 
     if [[ -z "$available_terminal" ]]; then
         _display_error_box "No terminal emulator found. Please install gnome-terminal, terminator, or ptyxis."
